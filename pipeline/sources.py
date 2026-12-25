@@ -78,6 +78,10 @@ _UNLIKELY = re.compile(
     r"comment|related|sidebar|share|social|newsletter|promo|recommend|"
     r"sponsor|teaser|trending|more-from|breadcrumb|cookie|banner|menu|"
     r"popup|subscribe|advert|\bads?\b", re.IGNORECASE)
+# Explicit furniture labels take precedence over generic hints like "story".
+_FURNITURE = re.compile(
+    r"(?:^|[-_\s])(?:article[-_]comments|newsletter[-_]content|"
+    r"related[-_]story)(?=$|[-_\s])", re.IGNORECASE)
 _LIKELY = re.compile(r"article|body|content|main|story", re.IGNORECASE)
 
 
@@ -106,7 +110,8 @@ class _TreeBuilder(HTMLParser):
         parent = self.stack[-1]
         hint = " ".join(v or "" for k, v in attrs if k in ("class", "id"))
         unlikely = (tag not in ("html", "body", "article", "main")
-                    and _UNLIKELY.search(hint) and not _LIKELY.search(hint))
+                    and _UNLIKELY.search(hint)
+                    and (not _LIKELY.search(hint) or _FURNITURE.search(hint)))
         cls = frozenset(" ".join(v or "" for k, v in attrs if k == "class").split())
         node = _Node(tag, parent, skip=tag in _SKIP or bool(unlikely), cls=cls)
         parent.children.append(node)
