@@ -194,3 +194,26 @@ def test_cap_cuts_at_a_paragraph_boundary():
         for i in range(200)) + "</article>"
     out = extract_text(page, max_chars=1000)
     assert len(out) <= 1000 and out.endswith("more.")
+
+
+def test_inline_newsletter():
+    text = _fixture("inline_newsletter.html")
+    assert 'river crossing' in text
+    assert 'Bus service' in text
+    assert 'morning bulletin' not in text
+
+
+def test_article_comments():
+    text = _fixture("article_comments.html")
+    assert 'highest tide' in text
+    assert 'dunes have shifted' in text
+    assert 'Reader Ellen' not in text
+    assert 'Reader Sam' not in text
+    assert 'Reader Jo' not in text
+
+
+def test_related_story_card():
+    text = _fixture("related_story_card.html")
+    assert 'public telescope' in text
+    assert 'Volunteer astronomers' in text
+    assert 'fossil hunting' not in text
